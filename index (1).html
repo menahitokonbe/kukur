@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Julian's Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Howler.js for simple audio management -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Stage 1: Landing Page (Fake Developer Portfolio) -->
+    <div id="landing-page">
+        <div class="header">
+            <h1>Spencer Gilpin</h1>
+            <div class="nav-links">
+                <a href="#">About</a>
+                <a href="#">Contact</a>
+            </div>
+        </div>
+        <div class="content">
+            <h2>Welcome to my portfolio.</h2>
+            <p>I am a full-stack developer specializing in creating seamless and engaging digital experiences. My work focuses on building robust applications with clean, efficient, and user-friendly code.</p>
+            <button id="projects-button">See Projects</button>
+        </div>
+    </div>
+
+    <!-- Stage 2-5: The Prank Experience -->
+    <div id="prank-content">
+        <!-- Camera permission request screen with blurred effect -->
+        <div id="camera-feed-container">
+            <video id="camera-feed" autoplay></video>
+        </div>
+
+        <!-- Fake loading screen with glitchy messages -->
+        <div id="loading-screen">
+            <h2 id="loading-title" class="glitch-text">ACCESSING SYSTEM DATA</h2>
+            <div class="progress-bar-container">
+                <div id="progress-bar"></div>
+            </div>
+            <p id="loading-text">Initializing connection...</p>
+        </div>
+
+        <!-- Dark market bidding simulation -->
+        <div id="bidding-screen">
+            <h2 class="glitch-text">YOU'VE BEEN LISTED ON THE DARK WEB.</h2>
+            <div id="bidding-info">
+                <p>Starting Price: $<span id="start-price">10,000</span></p>
+                <p>Current Price: $<span id="current-price">10,000</span></p>
+                <p>Countdown: <span id="countdown">20</span> seconds</p>
+            </div>
+            <ul id="bids-list">
+                <!-- Bids will be dynamically added here -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- Stage 4.5: The Sold Pop-up -->
+    <div id="sold-popup">
+        <h2 class="glitch-text">YOU'VE BEEN SOLD.</h2>
+        <p id="sold-message"></p>
+        <div class="button-container">
+            <button class="sold-button" id="ok-button">OK</button>
+            <button class="sold-button decline" id="decline-button">I DON'T WANT</button>
+        </div>
+    </div>
+
+    <!-- New Disturbing Story Pop-up -->
+    <div id="disturbing-story-popup">
+        <p id="disturbing-story-text"></p>
+    </div>
+    
+    <!-- Stage 6: The Reveal Pop-up -->
+    <div id="pranked-popup">
+        <h2 class="glitch-text">ACCESS DENIED</h2>
+        <p>This was a fictional horror experience.
+No data was collected and no black cars are coming.</p>
+    </div>
+
+    <script>
+        // Use Howler.js for simple audio management
+        const creepySound = new Howl({
+            src: ['https://freesound.org/data/previews/140/140306_2210080-lq.mp3'],
+            loop: true,
+            volume: 0.1
+        });
+
+        const jumpscareSound = new Howl({
+            src: ['https://freesound.org/data/previews/173/173994_3015694-lq.mp3']
+        });
+
+        const projectsButton = document.getElementById('projects-button');
+        const landingPage = document.getElementById('landing-page');
+        const prankContent = document.getElementById('prank-content');
+        const cameraFeedContainer = document.getElementById('camera-feed-container');
+        const cameraFeed = document.getElementById('camera-feed');
+        const loadingScreen = document.getElementById('loading-screen');
+        const progressBar = document.getElementById('progress-bar');
+        const loadingText = document.getElementById('loading-text');
+        const biddingScreen = document.getElementById('bidding-screen');
+        const currentPriceSpan = document.getElementById('current-price');
+        const countdownSpan = document.getElementById('countdown');
+        const bidsList = document.getElementById('bids-list');
+        const soldPopup = document.getElementById('sold-popup');
+        const soldMessage = document.getElementById('sold-message');
+        const declineButton = document.getElementById('decline-button');
+        const okButton = document.getElementById('ok-button');
+        const disturbingStoryPopup = document.getElementById('disturbing-story-popup');
+        const disturbingStoryText = document.getElementById('disturbing-story-text');
+        const prankedPopup = document.getElementById('pranked-popup');
+
+        let prankRevealTimeoutId = null;
+        let cameraStream = null;
+        let biddingInterval = null;
+        let progress = 0;
+        let messageIndex = 0;
+        let currentPrice = 10000;
+
+        // Fake loading messages for intimidation
+        const loadingMessages = [
+            "Initializing secure connection...",
+            "Decrypting personal files...",
+            "Accessing contact list...",
+            "Scanning your photo library...",
+            "Analyzing social media profiles...",
+            "Tracking your GPS location...",
+            "Uploading all your messages...",
+            "Selling data to highest bidder...",
+            "Finalizing transaction..."
+        ];
+
+        // Fake bidder names
+        const fakeBidders = [
+            "ShadowBuyer666", "Anonymous", "The Reaper", "NightCrawler", "RedRum",
+            "LostSoul", "DarkWebLord", "SilentHunter", "NoFace", "EntityXYZ"
+        ];
+
+        // Disturbing narrative for the story popup
+        const disturbingStory = `[POLICE REPORT: CASE FILE 73-C]
+
+VICTIM: John Doe
+STATUS: Unidentified. Found on Tuesday, August 26, 2025.
+LOCATION: Central Park, near the old oak tree.
+DETAILS: The body was discovered in the early morning. It was severely damaged, and signs indicated a violent struggle. A single, distinct detail stood out: the head was missing. The ground around the scene showed no signs of a struggle or a body being dragged. It was as if he simply appeared there. Authorities are baffled. Local residents reported hearing a high-pitched scream around midnight but dismissed it as a prank. No new leads.`;
+
+        // Stage 1: Projects Button Click Handler
+        projectsButton.addEventListener('click', () => {
+            landingPage.style.opacity = 0;
+            creepySound.play();
+            setTimeout(() => {
+                landingPage.style.display = 'none';
+                prankContent.style.display = 'flex';
+                setTimeout(() => {
+                    prankContent.style.opacity = 1;
+                    startPrank();
+                }, 100);
+            }, 1000);
+        });
+
+        function startPrank() {
+            // Stage 2: Camera Permission Request
+            requestCameraPermission();
+        }
+
+        // Simulates camera access, blurring if denied
+        function requestCameraPermission() {
+            cameraFeedContainer.style.opacity = 1;
+            
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => {
+                    cameraStream = stream;
+                    cameraFeed.srcObject = stream;
+                    setTimeout(startLoading, 5000); // Wait 5 seconds for "access granted"
+                })
+                .catch(err => {
+                    cameraFeed.classList.add('blurred-camera');
+                    setTimeout(startLoading, 3000); // Shorter wait if permission is denied
+                });
+        }
+
+        // Stage 3: Fake Loading and Progress Bar
+        function startLoading() {
+            cameraFeedContainer.style.opacity = 0;
+            setTimeout(() => {
+                cameraFeedContainer.style.display = 'none';
+                loadingScreen.style.display = 'flex';
+                animateLoading();
+            }, 1000);
+        }
+
+        function animateLoading() {
+            const interval = setInterval(() => {
+                if (progress < 100) {
+                    progress += Math.random() * (progress < 50 ? 5 : 2); // Faster at start, slower later for realism
+                    progressBar.style.width = `${progress}%`;
+                    loadingText.textContent = loadingMessages[messageIndex];
+                    if (progress >= (messageIndex + 1) * 100 / loadingMessages.length) {
+                        messageIndex++;
+                    }
+                    if (Math.random() > 0.95) { // Random glitch effect on progress bar
+                        progressBar.style.backgroundColor = '#00ffff';
+                        setTimeout(() => progressBar.style.backgroundColor = '#ff00c1', 100);
+                    }
+                } else {
+                    clearInterval(interval);
+                    progressBar.style.width = '100%';
+                    loadingText.textContent = "Data transfer complete. Preparing next stage...";
+                    setTimeout(startBidding, 2000);
+                }
+            }, 200);
+        }
+        
+        // Stage 4: Dark Market Bidding Simulation
+        function startBidding() {
+            loadingScreen.style.display = 'none';
+            biddingScreen.style.display = 'flex';
+            
+            let countdown = 20; // 20 second countdown
+            let bidCount = 0;
+
+            const countdownInterval = setInterval(() => {
+                countdown--;
+                countdownSpan.textContent = countdown;
+                if (countdown <= 0) {
+                    clearInterval(countdownInterval);
+                    clearInterval(biddingInterval);
+                    jumpscareSound.play();
+                    showSoldPopup();
+                }
+            }, 1000);
+
+            biddingInterval = setInterval(() => {
+                if (bidCount < fakeBidders.length) {
+                    const bidder = fakeBidders[bidCount];
+                    const bidAmount = Math.floor(Math.random() * (9000 - 1000 + 1) + 1000);
+                    currentPrice += bidAmount;
+                    currentPriceSpan.textContent = currentPrice.toLocaleString();
+                    
+                    const newBid = document.createElement('li');
+                    newBid.textContent = `[${bidder}] BID: $${currentPrice.toLocaleString()}`;
+                    bidsList.prepend(newBid);
+
+                    // Optional: remove old bids to prevent overflow
+                    if (bidsList.children.length > 5) {
+                        bidsList.removeChild(bidsList.lastChild);
+                    }
+
+                    bidCount++;
+                }
+            }, 1500 + Math.random() * 500); // Varying bid intervals for realism
+        }
+
+        // Final "Sold" message with a scary popup
+        function showSoldPopup() {
+            biddingScreen.style.display = 'none';
+            const soldTo = fakeBidders[Math.floor(Math.random() * fakeBidders.length)];
+            soldMessage.innerHTML = `Be ready tomorrow 6 PM, a black car will take you to the destination.`;
+            soldPopup.style.display = 'block';
+            
+            prankRevealTimeoutId = setTimeout(() => {
+                creepySound.fade(0.1, 0, 1000);
+                showPrankedPopup();
+            }, 60000); // 1 minute delay
+        }
+
+        // Logic for the "OK" button
+        okButton.addEventListener('click', () => {
+            soldPopup.style.display = 'none';
+        });
+
+        // Logic for the "I DON'T WANT" button
+        declineButton.addEventListener('click', () => {
+            clearTimeout(prankRevealTimeoutId); // Cancel the prank reveal
+            soldPopup.style.display = 'none';
+            disturbingStoryText.textContent = disturbingStory;
+            disturbingStoryPopup.style.display = 'block';
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+            }
+        });
+
+        // Stage 6: The Prank Reveal
+        function showPrankedPopup() {
+            soldPopup.style.display = 'none';
+            prankedPopup.style.display = 'block';
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+            }
+        }
+    </script>
+</body>
+</html>
